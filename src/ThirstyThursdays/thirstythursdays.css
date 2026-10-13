@@ -121,7 +121,6 @@
 
 /* ------------------------------ type ------------------------------ */
 
-.tt-eyebrow,
 .tt-label {
   font-size: 0.78rem;
   font-weight: 700;
@@ -489,18 +488,6 @@
   color: #d9d4e2;
 }
 
-.tt-hero__give {
-  max-width: 34rem;
-  margin-top: 1.5rem;
-  padding: 12px 22px;
-  border: 1px solid rgba(240, 195, 91, 0.55);
-  border-radius: 999px;
-  background: rgba(240, 195, 91, 0.08);
-  color: var(--tt-gold);
-  font-weight: 700;
-  line-height: 1.4;
-}
-
 .tt-hero__flyer {
   display: block;
   width: min(100%, 440px);
@@ -642,21 +629,20 @@
   color: var(--tt-muted);
 }
 
-.tt-event__body > * + * {
-  margin-top: 1.25rem;
-}
-
-.tt-event__when {
+.tt-event__time {
+  margin-top: 12px;
+  padding-top: 12px;
+  width: 100%;
+  border-top: 1px solid var(--tt-border);
+  font-size: 1rem;
   font-weight: 700;
   color: var(--tt-gold);
 }
 
-.tt-event__title {
-  font-size: clamp(1.4rem, 3vw, 2rem);
-  line-height: 1.2;
-  font-weight: 800;
-  margin-top: 0.25rem;
+.tt-event__body > * + * {
+  margin-top: 1.25rem;
 }
+
 
 .tt-event__org {
   padding: 18px 20px;
@@ -1052,13 +1038,6 @@
   text-transform: uppercase;
   font-size: 0.85rem;
   color: var(--tt-gold);
-}
-
-.tt-footer__give {
-  max-width: 36rem;
-  margin-inline: auto;
-  color: var(--tt-gold);
-  font-weight: 600;
 }
 
 .tt-footer__links {

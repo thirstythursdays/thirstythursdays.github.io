@@ -45,9 +45,6 @@ const CATEGORIES: { key: CategoryKey; label: string }[] = [
   { key: 'sponsors', label: 'Sponsorship / Business Partnership' },
 ];
 
-const HUNDRED_PERCENT =
-  '100% of ticket sales and guest donations benefit the featured organization.';
-
 function parseLocalDate(iso: string): Date {
   const [y, m, d] = iso.split('-').map(Number);
   return new Date(y, m - 1, d);
@@ -158,11 +155,10 @@ function TicketButton(props: { event?: TTEvent; className: string; label?: strin
   );
 }
 
-function SectionHead(props: { id: string; eyebrow: string; title: string; children?: ReactNode }) {
-  const { id, eyebrow, title, children } = props;
+function SectionHead(props: { id: string; title: string; children?: ReactNode }) {
+  const { id, title, children } = props;
   return (
     <header className="tt-head">
-      <p className="tt-eyebrow">{eyebrow}</p>
       <h2 id={id} className="tt-h2">
         {title}
       </h2>
@@ -196,21 +192,17 @@ function EventCard({ event }: { event: TTEvent }) {
   const org = event.organization;
   if (!org) return null;
   return (
-    <article className="tt-event" aria-label={`Thirsty Thursdays on ${formatDate(event.date)}`}>
+    <article className="tt-event" aria-label={`Thirsty Thursdays on ${formatDate(event.date)} at ${formatTime(event.time)}`}>
       <div className="tt-event__date" aria-hidden="true">
         <span className="tt-event__month">
           {date.toLocaleDateString('en-US', { month: 'short' })}
         </span>
         <span className="tt-event__day">{date.getDate()}</span>
         <span className="tt-event__year">{date.getFullYear()}</span>
+        <span className="tt-event__time">{formatTime(event.time)}</span>
       </div>
 
       <div className="tt-event__body">
-        <p className="tt-event__when">
-          {date.toLocaleDateString('en-US', { weekday: 'long' })}, {formatDate(event.date)} ·{' '}
-          {formatTime(event.time)}
-        </p>
-        <h3 className="tt-event__title">Thirsty Thursdays at The Brass Rail</h3>
 
         <div className="tt-event__org">
           <p className="tt-label">Featured Organization</p>
@@ -427,7 +419,7 @@ function ContactSection(props: {
   return (
     <section className="tt-section tt-section--alt" aria-labelledby={ID.contact}>
       <div className="tt-wrap">
-        <SectionHead id={ID.contact} eyebrow="Contact Us" title="Let’s Connect">
+        <SectionHead id={ID.contact} title="Let’s Connect">
           <p className="tt-lead">
             Have a question, want to partner with us, or interested in getting involved? Send us a
             message.
@@ -557,7 +549,7 @@ export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
       <nav className="tt-nav" aria-label="Thirsty Thursdays">
         <div className="tt-nav__inner">
           <JumpLink to="tt-top" className="tt-nav__brand" onNavigate={closeMenu}>
-            <img src={logoSmall} alt="Thirsty Thursdays" width={180} height={112} />
+            <img src={logoSmall} alt="Thirsty Thursdays" width={180} height={95} />
           </JumpLink>
 
           <ul className="tt-nav__links" data-open={menuOpen} id="tt-nav-links">
@@ -599,7 +591,7 @@ export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
                 src={logoLarge}
                 alt="Thirsty Thursdays at the Brass Rail"
                 width={1000}
-                height={620}
+                height={527}
               />
             </h1>
             <p className="tt-hero__tag">Music. Community. Impact.</p>
@@ -608,7 +600,6 @@ export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
               LGBTQIA+ organizations, and the San Diego community at <VenueLink venue={venue} /> to
               have a great time while supporting causes that matter.
             </p>
-            <p className="tt-hero__give">{HUNDRED_PERCENT}</p>
 
             <p className="tt-hero__next">
               <span className="tt-label">Next Event</span>
@@ -644,7 +635,7 @@ export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
         <section className="tt-section" aria-labelledby={ID.about}>
           <div className="tt-wrap tt-about">
             <div>
-              <SectionHead id={ID.about} eyebrow="About Us" title="A Night Out That Gives Back" />
+              <SectionHead id={ID.about} title="A Night Out That Gives Back" />
               <div className="tt-prose">
                 <p>
                   Thirsty Thursdays was created around a simple idea: nightlife can be more than
@@ -688,7 +679,7 @@ export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
         {/* ----------------------------- events ---------------------------- */}
         <section className="tt-section tt-section--alt" aria-labelledby={ID.events}>
           <div className="tt-wrap">
-            <SectionHead id={ID.events} eyebrow="Upcoming Events" title="Upcoming Events">
+            <SectionHead id={ID.events} title="Upcoming Events">
               <p className="tt-lead">
                 Come out, meet the people behind great local organizations, hear some of San Diego’s
                 DJs and performers, and support a different cause each month.
@@ -732,7 +723,7 @@ export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
         {showImpact && (
           <section className="tt-section" aria-labelledby={ID.impact}>
             <div className="tt-wrap">
-              <SectionHead id={ID.impact} eyebrow="Our Impact" title="Good Nights. Real Impact.">
+              <SectionHead id={ID.impact} title="Good Nights. Real Impact.">
                 <p className="tt-lead">
                   Every Thirsty Thursday is designed to turn community participation into tangible
                   support for organizations doing important work.
@@ -759,11 +750,7 @@ export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
         {/* -------------------------- organizations ------------------------ */}
         <section className="tt-section" aria-labelledby={ID.organizations}>
           <div className="tt-wrap">
-            <SectionHead
-              id={ID.organizations}
-              eyebrow="Organizations We Support"
-              title="Organizations We Support"
-            >
+            <SectionHead id={ID.organizations} title="Our Community Partners">
               <p className="tt-lead">
                 Thirsty Thursdays exists to amplify organizations that serve, strengthen, and
                 support our community.
@@ -775,7 +762,7 @@ export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
               </p>
             </SectionHead>
 
-            <h3 className="tt-h3">Featured Partners</h3>
+            <h3 className="tt-h3">Our Partners</h3>
             <div className="tt-grid">
               {organizations.map((o, i) => (
                 <OrgCard key={o.name + i} org={o} />
@@ -804,7 +791,7 @@ export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
         {/* ------------------------------- djs ----------------------------- */}
         <section className="tt-section tt-section--alt" aria-labelledby={ID.djs}>
           <div className="tt-wrap">
-            <SectionHead id={ID.djs} eyebrow="DJs & Performers" title="DJs & Performers">
+            <SectionHead id={ID.djs} title="DJs & Performers">
               <p className="tt-lead">The music is a huge part of what makes Thirsty Thursdays work.</p>
               <p className="tt-lead">
                 We partner with DJs and performers who want to bring people together, create an
@@ -846,7 +833,7 @@ export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
         {/* ---------------------------- get involved ----------------------- */}
         <section className="tt-section" aria-labelledby={ID.involved}>
           <div className="tt-wrap">
-            <SectionHead id={ID.involved} eyebrow="Get Involved" title="Get Involved">
+            <SectionHead id={ID.involved} title="Get Involved">
               <p className="tt-lead">There are a lot of ways to be part of Thirsty Thursdays.</p>
             </SectionHead>
 
@@ -906,7 +893,7 @@ export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
         <section className="tt-section tt-section--alt" aria-labelledby={ID.venue}>
           <div className="tt-wrap tt-venue">
             <div>
-              <SectionHead id={ID.venue} eyebrow="The Venue" title="Home at The Brass Rail" />
+              <SectionHead id={ID.venue} title="Home at The Brass Rail" />
               <div className="tt-prose">
                 <p>
                   Thirsty Thursdays takes place at <VenueLink venue={venue} />, one of San Diego’s
@@ -940,14 +927,11 @@ export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
       {/* ------------------------------ footer ----------------------------- */}
       <footer className="tt-footer">
         <div className="tt-wrap tt-footer__inner">
-          <img src={logoSmall} alt="" className="tt-footer__logo" width={180} height={112} />
+          <img src={logoSmall} alt="" className="tt-footer__logo" width={180} height={95} />
           <p className="tt-footer__name">Thirsty Thursdays</p>
           <p className="tt-footer__tag">Music. Community. Impact.</p>
           <p className="tt-muted">
             A community event on the third Thursday of every month at <VenueLink venue={venue} /> in San Diego.
-          </p>
-          <p className="tt-footer__give">
-            100% of ticket sales and guest donations benefit each event’s featured organization.
           </p>
           <ul className="tt-footer__links">
             <li>
