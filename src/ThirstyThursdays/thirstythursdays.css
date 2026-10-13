@@ -443,7 +443,7 @@
 
 .tt-hero {
   position: relative;
-  padding-block: clamp(0px, 1vw, 12px) clamp(44px, 5.8vw, 74px);
+  padding-block: 0 clamp(44px, 5.8vw, 74px);
   text-align: center;
   background:
     radial-gradient(60% 55% at 50% 0%, rgba(167, 92, 240, 0.3), transparent 70%),
@@ -469,7 +469,7 @@
 }
 
 .tt-hero__tag {
-  margin-top: 0.5rem;
+  margin-top: 2rem;
   font-size: clamp(1.1rem, 2.6vw, 1.6rem);
   font-weight: 800;
   letter-spacing: 0.18em;
