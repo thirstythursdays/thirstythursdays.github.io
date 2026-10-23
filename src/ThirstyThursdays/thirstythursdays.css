@@ -834,7 +834,11 @@
 }
 
 .tt-card__mark--round {
+  /* Same footprint as .tt-card__photo so cards with and without photos align. */
+  width: 96px;
+  height: 96px;
   border-radius: 50%;
+  font-size: 2.25rem;
 }
 
 .tt-card__photo {
