@@ -20,6 +20,7 @@ const ID = {
   events: 'tt-events',
   impact: 'tt-impact',
   organizations: 'tt-organizations',
+  performers: 'tt-performers',
   djs: 'tt-djs',
   involved: 'tt-involved',
   venue: 'tt-venue',
@@ -30,6 +31,7 @@ const NAV: { label: string; to: string }[] = [
   { label: 'Our Mission', to: ID.about },
   { label: 'Events', to: ID.events },
   { label: 'Organizations', to: ID.organizations },
+  { label: 'Performers', to: ID.performers },
   { label: 'DJs', to: ID.djs },
   { label: 'Get Involved', to: ID.involved },
   { label: 'Venue', to: ID.venue },
@@ -519,7 +521,7 @@ function ContactSection(props: {
 
 export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
   const content: ThirstyThursdaysContent = { ...defaultContent, ...props };
-  const { venue, organizations, artists, impact, contact, form, showImpact, copyrightYear } = content;
+  const { venue, organizations, performers, djs, impact, contact, form, showImpact, copyrightYear } = content;
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [category, setCategory] = useState<CategoryKey>('general');
@@ -788,35 +790,37 @@ export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
           </div>
         </section>
 
-        {/* ------------------------------- djs ----------------------------- */}
-        <section className="tt-section tt-section--alt" aria-labelledby={ID.djs}>
+        {/* ---------------------------- performers -------------------------- */}
+        <section className="tt-section tt-section--alt" aria-labelledby={ID.performers}>
           <div className="tt-wrap">
-            <SectionHead id={ID.djs} title="DJs & Performers">
-              <p className="tt-lead">The music is a huge part of what makes Thirsty Thursdays work.</p>
+            <SectionHead id={ID.performers} title="Performers">
               <p className="tt-lead">
-                We partner with DJs and performers who want to bring people together, create an
-                unforgettable night, and use their talent to support organizations doing meaningful
-                work in our community.
+                Thirsty Thursdays is more than a dance floor. Live acts give every night its own
+                moments, the ones guests are still talking about the following week.
               </p>
               <p className="tt-lead">
-                Our artists donate their performance time to the event, helping ensure that ticket
-                proceeds can go directly to the featured organization.
+                Our performers volunteer their time and talent so ticket proceeds can go straight to
+                the featured organization.
               </p>
             </SectionHead>
 
-            <h3 className="tt-h3">Featured Artists</h3>
-            <div className="tt-grid">
-              {artists.map((a, i) => (
-                <ArtistCard key={a.name + i} artist={a} />
-              ))}
-            </div>
+            <h3 className="tt-h3">Featured Performers</h3>
+            {performers.length > 0 ? (
+              <div className="tt-grid">
+                {performers.map((a, i) => (
+                  <ArtistCard key={a.name + i} artist={a} />
+                ))}
+              </div>
+            ) : (
+              <p className="tt-muted">Performer lineup coming soon.</p>
+            )}
 
             <div className="tt-band">
               <div>
                 <h3 className="tt-h3 tt-h3--flush">Interested in Performing?</h3>
                 <p className="tt-muted">
-                  We’re always interested in meeting DJs and performers who believe in what we’re
-                  building and want to be part of a future event.
+                  Whether you sing, dance, or bring something nobody’s seen before, we’d love to hear
+                  what you have in mind.
                 </p>
               </div>
               <button
@@ -830,8 +834,46 @@ export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
           </div>
         </section>
 
+        {/* ------------------------------- djs ----------------------------- */}
+        <section className="tt-section" aria-labelledby={ID.djs}>
+          <div className="tt-wrap">
+            <SectionHead id={ID.djs} title="DJs">
+              <p className="tt-lead">The music is a huge part of what makes Thirsty Thursdays work.</p>
+              <p className="tt-lead">
+                Our DJs set the tone from the first track to last call, keeping the floor full while
+                raising money for organizations doing meaningful work in our community. Every set is
+                donated.
+              </p>
+            </SectionHead>
+
+            <h3 className="tt-h3">Featured DJs</h3>
+            <div className="tt-grid">
+              {djs.map((a, i) => (
+                <ArtistCard key={a.name + i} artist={a} />
+              ))}
+            </div>
+
+            <div className="tt-band">
+              <div>
+                <h3 className="tt-h3 tt-h3--flush">Want to Play a Set?</h3>
+                <p className="tt-muted">
+                  We’re always looking for DJs who believe in what we’re building and want to spin at
+                  a future event.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="tt-btn tt-btn--primary"
+                onClick={() => goContact('artists')}
+              >
+                Play a Set
+              </button>
+            </div>
+          </div>
+        </section>
+
         {/* ---------------------------- get involved ----------------------- */}
-        <section className="tt-section" aria-labelledby={ID.involved}>
+        <section className="tt-section tt-section--alt" aria-labelledby={ID.involved}>
           <div className="tt-wrap">
             <SectionHead id={ID.involved} title="Get Involved">
               <p className="tt-lead">There are a lot of ways to be part of Thirsty Thursdays.</p>
@@ -890,7 +932,7 @@ export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
         </section>
 
         {/* ------------------------------ venue ---------------------------- */}
-        <section className="tt-section tt-section--alt" aria-labelledby={ID.venue}>
+        <section className="tt-section" aria-labelledby={ID.venue}>
           <div className="tt-wrap tt-venue">
             <div>
               <SectionHead id={ID.venue} title="Home at The Brass Rail" />

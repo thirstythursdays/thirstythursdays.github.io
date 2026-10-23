@@ -71,7 +71,9 @@ export interface ThirstyThursdaysContent {
   venue: Venue;
   events: TTEvent[];
   organizations: Organization[];
-  artists: Artist[];
+  /** Shown first, above the DJs. Empty shows a "lineup coming soon" note. */
+  performers: Artist[];
+  djs: Artist[];
   impact: ImpactStats;
   contact: ContactInfo;
   form: FormConfig;
@@ -124,7 +126,9 @@ export const defaultContent: ThirstyThursdaysContent = {
     },
   ],
 
-  artists: [
+  performers: [],
+
+  djs: [
     {
       name: '5 a.m. Club',
       image: fiveAmClub,
