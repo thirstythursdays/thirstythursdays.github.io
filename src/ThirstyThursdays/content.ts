@@ -132,14 +132,9 @@ export const defaultContent: ThirstyThursdaysContent = {
       links: [{ label: 'Instagram', url: 'https://www.instagram.com/5amclub_music/' }],
     },
     {
-      name: '[DJ / Performer Name]',
-      bio: '[Optional one-line bio or style description.]',
-      links: [{ label: 'SoundCloud', url: '#' }],
-    },
-    {
-      name: '[DJ / Performer Name]',
-      bio: '[Optional one-line bio or style description.]',
-      links: [{ label: 'Website', url: '#' }],
+      name: 'ESCAPEHATCH',
+      bio: 'Local DJ legend and producer extraordinaire.',
+      links: [{ label: 'Instagram', url: 'https://www.instagram.com/djescapehatch/' }],
     },
   ],
 
