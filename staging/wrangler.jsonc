@@ -1,0 +1,10 @@
+{
+  // Password-gated preview of the site for organizations to review before it goes live.
+  // Deployed from a local build (`npm run stage`), never from a pushed branch.
+  // Access (email one-time-PIN) is switched on in the Cloudflare dashboard, not here.
+  // The Worker name is the first part of the address: staging.thirstythursdays.workers.dev
+  "name": "staging",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": true,
+  "assets": { "directory": "../dist" }
+}

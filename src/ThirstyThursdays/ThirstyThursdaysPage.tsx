@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import logoLarge from './assets/logo.png';
 import logoSmall from './assets/logo-small.png';
 import {
   defaultContent,
   type Artist,
   type FormConfig,
+  type LineupAct,
   type Organization,
   type ThirstyThursdaysContent,
   type TTEvent,
@@ -18,10 +19,10 @@ export type ThirstyThursdaysPageProps = Partial<ThirstyThursdaysContent>;
 const ID = {
   about: 'tt-about',
   events: 'tt-events',
+  nextEvent: 'tt-next-event',
   impact: 'tt-impact',
   organizations: 'tt-organizations',
-  performers: 'tt-performers',
-  djs: 'tt-djs',
+  artists: 'tt-artists',
   involved: 'tt-involved',
   venue: 'tt-venue',
   contact: 'tt-contact',
@@ -31,8 +32,7 @@ const NAV: { label: string; to: string }[] = [
   { label: 'Our Mission', to: ID.about },
   { label: 'Events', to: ID.events },
   { label: 'Organizations', to: ID.organizations },
-  { label: 'Performers', to: ID.performers },
-  { label: 'DJs', to: ID.djs },
+  { label: 'Artists', to: ID.artists },
   { label: 'Get Involved', to: ID.involved },
   { label: 'Venue', to: ID.venue },
   { label: 'Contact', to: ID.contact },
@@ -46,6 +46,55 @@ const CATEGORIES: { key: CategoryKey; label: string }[] = [
   { key: 'artists', label: 'DJ / Performer' },
   { key: 'sponsors', label: 'Sponsorship / Business Partnership' },
 ];
+
+// Images are picked up by filename, so adding one never needs an import in content.ts:
+//   assets/OrganizationLogos/  an org's logo (optional "logo-" prefix), shown on its event and partner cards
+//   assets/DJHeadshots/        a DJ's photo
+//   assets/PerformerHeadshots/ a performer's photo
+// The file name only has to match the name in content.ts once spaces, punctuation and case are ignored:
+// "5 a.m. Club" -> 5amclub.jpg or 5-a-m-club.png. No matching file, no image (and nothing breaks).
+// Extensions are spelled out in both cases because the glob matcher is case-sensitive, and Vite needs
+// each pattern written out literally (it can't be built from a variable).
+function normalizeName(name: string): string {
+  return name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '');
+}
+
+function imagesByName(files: Record<string, string>, stripPrefix = ''): Map<string, string> {
+  return new Map(
+    Object.entries(files).map(([path, url]): [string, string] => {
+      const base = (path.split('/').pop() ?? '').replace(/\.[^.]+$/, '').toLowerCase();
+      return [normalizeName(stripPrefix && base.startsWith(stripPrefix) ? base.slice(stripPrefix.length) : base), url];
+    }),
+  );
+}
+
+const orgLogos = imagesByName(
+  import.meta.glob<string>('./assets/OrganizationLogos/*.{[pP][nN][gG],[jJ][pP][gG],[jJ][pP][eE][gG],[wW][eE][bB][pP],[sS][vV][gG]}', {
+    eager: true,
+    import: 'default',
+  }),
+  'logo-',
+);
+const djHeadshots = imagesByName(
+  import.meta.glob<string>('./assets/DJHeadshots/*.{[pP][nN][gG],[jJ][pP][gG],[jJ][pP][eE][gG],[wW][eE][bB][pP],[sS][vV][gG]}', {
+    eager: true,
+    import: 'default',
+  }),
+);
+const performerHeadshots = imagesByName(
+  import.meta.glob<string>('./assets/PerformerHeadshots/*.{[pP][nN][gG],[jJ][pP][gG],[jJ][pP][eE][gG],[wW][eE][bB][pP],[sS][vV][gG]}', {
+    eager: true,
+    import: 'default',
+  }),
+);
+
+function orgLogoFor(org: Organization): string | undefined {
+  return org.logo ?? orgLogos.get(normalizeName(org.name));
+}
 
 function parseLocalDate(iso: string): Date {
   const [y, m, d] = iso.split('-').map(Number);
@@ -148,6 +197,35 @@ function TicketLink(props: {
   );
 }
 
+function FlyerModal(props: { src: string; alt: string; onClose: () => void }) {
+  const { src, alt, onClose } = props;
+  const ref = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dlg = ref.current;
+    // No cleanup close: unmounting removes the dialog, and a close() here would
+    // fire onClose (e.g. under StrictMode's double effect) and shut it right away.
+    if (dlg && !dlg.open) dlg.showModal();
+  }, []);
+
+  return (
+    <dialog
+      ref={ref}
+      className="tt-modal"
+      aria-label={alt}
+      onClose={onClose}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose(); // click on the backdrop
+      }}
+    >
+      <button type="button" className="tt-modal__close" onClick={onClose} aria-label="Close flyer">
+        &times;
+      </button>
+      <img className="tt-modal__img" src={src} alt={alt} />
+    </dialog>
+  );
+}
+
 function TicketButton(props: { event?: TTEvent; className: string; label?: string }) {
   const { event, className, label = 'Get Tickets' } = props;
   return (
@@ -189,12 +267,39 @@ function InstagramIcon() {
 
 /* ------------------------------ sections ----------------------------- */
 
-function EventCard({ event }: { event: TTEvent }) {
+/** Names separated by commas; each links out (new tab) when it has a url. */
+function ActList({ acts }: { acts: LineupAct[] }) {
+  return (
+    <>
+      {acts.map((act, i) => (
+        <Fragment key={act.name}>
+          {i > 0 && ', '}
+          {act.url ? (
+            <ExtLink href={act.url} className="tt-link tt-link--plain">
+              {act.name}
+            </ExtLink>
+          ) : (
+            act.name
+          )}
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
+/** `isNext` is the soonest upcoming event; only that card shows the ticket blurb and button. */
+function EventCard({ event, isNext }: { event: TTEvent; isNext: boolean }) {
   const date = parseLocalDate(event.date);
   const org = event.organization;
   if (!org) return null;
+  const logo = orgLogoFor(org);
+  const lineup = [
+    ...(event.djs?.length ? [{ label: 'DJs', acts: event.djs }] : []),
+    ...(event.entertainment ?? []).filter((g) => g.acts.length > 0),
+    ...(event.sponsors?.length ? [{ label: 'Sponsors', acts: event.sponsors }] : []),
+  ];
   return (
-    <article className="tt-event" aria-label={`Thirsty Thursdays on ${formatDate(event.date)} at ${formatTime(event.time)}`}>
+    <article id={isNext ? ID.nextEvent : undefined} className="tt-event" aria-label={`Thirsty Thursdays on ${formatDate(event.date)} at ${formatTime(event.time)}`}>
       <div className="tt-event__date" aria-hidden="true">
         <span className="tt-event__month">
           {date.toLocaleDateString('en-US', { month: 'short' })}
@@ -207,50 +312,75 @@ function EventCard({ event }: { event: TTEvent }) {
       <div className="tt-event__body">
 
         <div className="tt-event__org">
-          <p className="tt-label">Featured Organization</p>
-          <p className="tt-event__orgname">
-            {org.url ? (
-              <ExtLink href={org.url} className="tt-link tt-link--plain">
-                {org.name}
+          {logo &&
+            (org.url ? (
+              <ExtLink href={org.url} className="tt-event__logolink" ariaLabel={org.name}>
+                <img src={logo} alt="" className="tt-event__logo" />
               </ExtLink>
             ) : (
-              org.name
-            )}
-          </p>
-          <p className="tt-muted">{org.description}</p>
+              <img src={logo} alt="" className="tt-event__logo" />
+            ))}
+          <div className="tt-event__orgtext">
+            <p className="tt-label">Featured Organization</p>
+            <p className="tt-event__orgname">
+              {org.url ? (
+                <ExtLink href={org.url} className="tt-link tt-link--plain">
+                  {org.name}
+                </ExtLink>
+              ) : (
+                org.name
+              )}
+            </p>
+            <p className="tt-muted">{org.description}</p>
+          </div>
         </div>
 
-        {event.lineup && event.lineup.length > 0 && (
-          <div className="tt-event__lineup">
-            <p className="tt-label">Featuring</p>
-            <ul className="tt-chips">
-              {event.lineup.map((name) => (
-                <li key={name} className="tt-chip">
-                  {name}
-                </li>
-              ))}
-            </ul>
-          </div>
+        {isNext && (
+          <>
+            <p className="tt-event__give">
+              100% of ticket sales and guest donations from the event benefit <strong>{org.name}</strong>.
+            </p>
+
+            <div className="tt-actions">
+              <TicketButton event={event} className="tt-btn tt-btn--primary" />
+            </div>
+          </>
         )}
 
-        <p className="tt-event__give">
-          100% of ticket sales and guest donations from the event benefit <strong>{org.name}</strong>.
-        </p>
-
-        <div className="tt-actions">
-          <TicketButton event={event} className="tt-btn tt-btn--primary" />
-        </div>
+        {lineup.length > 0 && (
+          <div className="tt-event__lineup">
+            {lineup.map((group) => (
+              <div key={group.label}>
+                <p className="tt-label">{group.label}</p>
+                <p className="tt-event__acts">
+                  <ActList acts={group.acts} />
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </article>
   );
 }
 
 function OrgCard({ org }: { org: Organization }) {
+  const logo = orgLogoFor(org);
   return (
     <article className="tt-card">
-      <div className="tt-card__mark" aria-hidden="true">
-        {org.name.replace(/[^A-Za-z0-9]/g, '').charAt(0) || '✦'}
-      </div>
+      {logo ? (
+        org.url ? (
+          <ExtLink href={org.url} className="tt-card__logolink" ariaLabel={org.name}>
+            <img src={logo} alt="" className="tt-card__logo" />
+          </ExtLink>
+        ) : (
+          <img src={logo} alt="" className="tt-card__logo" />
+        )
+      ) : (
+        <div className="tt-card__mark" aria-hidden="true">
+          {org.name.replace(/[^A-Za-z0-9]/g, '').charAt(0) || '✦'}
+        </div>
+      )}
       <h4 className="tt-card__title">
         {org.url ? (
           <ExtLink href={org.url} className="tt-link tt-link--plain">
@@ -270,11 +400,13 @@ function OrgCard({ org }: { org: Organization }) {
   );
 }
 
-function ArtistCard({ artist }: { artist: Artist }) {
+function ArtistCard({ artist, kind }: { artist: Artist; kind: 'dj' | 'performer' }) {
+  const photos = kind === 'dj' ? djHeadshots : performerHeadshots;
+  const image = artist.image ?? photos.get(normalizeName(artist.name));
   return (
     <article className="tt-card">
-      {artist.image ? (
-        <img className="tt-card__photo" src={artist.image} alt="" width={96} height={96} loading="lazy" />
+      {image ? (
+        <img className="tt-card__photo" src={image} alt="" width={96} height={96} loading="lazy" />
       ) : (
         <div className="tt-card__mark tt-card__mark--round" aria-hidden="true">
           {artist.name.replace(/[^A-Za-z0-9]/g, '').charAt(0) || '♪'}
@@ -419,7 +551,7 @@ function ContactSection(props: {
   }
 
   return (
-    <section className="tt-section tt-section--alt" aria-labelledby={ID.contact}>
+    <section className="tt-section" aria-labelledby={ID.contact}>
       <div className="tt-wrap">
         <SectionHead id={ID.contact} title="Let’s Connect">
           <p className="tt-lead">
@@ -524,15 +656,22 @@ export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
   const { venue, organizations, performers, djs, impact, contact, form, showImpact, copyrightYear } = content;
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [flyerOpen, setFlyerOpen] = useState(false);
   const [category, setCategory] = useState<CategoryKey>('general');
 
-  // Upcoming = today or later. Past events drop off automatically.
-  const upcoming = useMemo(() => {
+  // Upcoming = today or later. Past events move to the "Past Events" list (newest first).
+  const { upcoming, past } = useMemo(() => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    return content.events
-      .filter((e) => parseLocalDate(e.date) >= today)
-      .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+    const isUpcoming = (e: TTEvent) => parseLocalDate(e.date) >= today;
+    return {
+      upcoming: content.events
+        .filter(isUpcoming)
+        .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time)),
+      past: content.events
+        .filter((e) => !isUpcoming(e) && e.organization)
+        .sort((a, b) => b.date.localeCompare(a.date) || b.time.localeCompare(a.time)),
+    };
   }, [content.events]);
 
   const next = upcoming[0];
@@ -612,69 +751,98 @@ export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
               ) : (
                 <span className="tt-hero__nextwhen">Coming soon</span>
               )}
+              {next?.organization && (
+                <span className="tt-hero__nextorg">
+                  Featuring:{' '}
+                  {next.organization.url ? (
+                    <ExtLink href={next.organization.url} className="tt-link tt-link--plain">
+                      {next.organization.name}
+                    </ExtLink>
+                  ) : (
+                    <strong>{next.organization.name}</strong>
+                  )}
+                </span>
+              )}
             </p>
 
             <div className="tt-actions tt-actions--center">
               <TicketButton event={next} className="tt-btn tt-btn--primary" />
+              {next?.organization && (
+                <JumpLink to={ID.nextEvent} className="tt-btn tt-btn--ghost">
+                  Learn More
+                </JumpLink>
+              )}
             </div>
 
             {next?.flyer && (
-              <TicketLink
-                event={next}
-                className="tt-hero__flyer"
-                ariaLabel={`Get tickets for Thirsty Thursdays on ${formatDate(next.date)}`}
-              >
-                <img
-                  src={next.flyer.src}
-                  alt={next.flyer.alt ?? `Flyer for Thirsty Thursdays on ${formatDate(next.date)}`}
-                />
-              </TicketLink>
+              <>
+                <button
+                  type="button"
+                  className="tt-hero__flyer"
+                  onClick={() => setFlyerOpen(true)}
+                  aria-haspopup="dialog"
+                  aria-label={`View the flyer for Thirsty Thursdays on ${formatDate(next.date)}`}
+                >
+                  <img
+                    src={next.flyer.src}
+                    alt={next.flyer.alt ?? `Flyer for Thirsty Thursdays on ${formatDate(next.date)}`}
+                  />
+                </button>
+                {flyerOpen && (
+                  <FlyerModal
+                    src={next.flyer.large ?? next.flyer.src}
+                    alt={next.flyer.alt ?? `Flyer for Thirsty Thursdays on ${formatDate(next.date)}`}
+                    onClose={() => setFlyerOpen(false)}
+                  />
+                )}
+              </>
             )}
           </div>
         </section>
 
         {/* ------------------------------ about ---------------------------- */}
         <section className="tt-section" aria-labelledby={ID.about}>
-          <div className="tt-wrap tt-about">
-            <div>
-              <SectionHead id={ID.about} title="A Night Out That Gives Back" />
-              <div className="tt-prose">
-                <p>
-                  Thirsty Thursdays was created around a simple idea: nightlife can be more than
-                  entertainment. It can also bring people together, introduce them to organizations
-                  doing meaningful work, and turn a night out into direct community support.
-                </p>
-                <p>
-                  Each month, we partner with a local LGBTQIA+ nonprofit or community organization and bring
-                  people together at <VenueLink venue={venue} /> for a night of music, connection,
-                  and giving.
-                </p>
-                <p>
-                  The featured organization is invited to be part of the event, share its mission
-                  with guests, and connect directly with the community. DJs and performers donate
-                  their time and talent, and{' '}
-                  <strong>
-                    100% of ticket sales and guest donations go to the featured organization.
-                  </strong>
-                </p>
-                <p>
-                  Our goal is to create something that is fun first, meaningful by design, and
-                  capable of making a real impact month after month.
-                </p>
+          <div className="tt-wrap">
+            <SectionHead id={ID.about} title="A Night Out That Gives Back" />
+            <div className="tt-about">
+              <div>
+                <div className="tt-prose">
+                  <p>
+                    Thirsty Thursdays was created around a simple idea: nightlife can be more than
+                    entertainment. It can also bring people together, introduce them to organizations
+                    doing meaningful work, and turn a night out into direct community support.
+                  </p>
+                  <p>
+                    Each month, we partner with a local LGBTQIA+ nonprofit or community organization and bring
+                    people together at <VenueLink venue={venue} /> for a night of music, connection,
+                    and giving.
+                  </p>
+                  <p>
+                    The featured organization is invited to be part of the event, share its mission
+                    with guests, and connect directly with the community. {' '}
+                    <strong>
+                      100% of ticket sales and guest donations go to the featured organization.
+                    </strong>
+                  </p>
+                  <p>
+                    Our goal is to create something that is fun first, meaningful by design, and
+                    capable of making a real impact month after month.
+                  </p>
+                </div>
+                <div className="tt-actions">
+                  <ExtLink href={venue.url} className="tt-btn tt-btn--ghost">
+                    Learn About The Brass Rail
+                  </ExtLink>
+                </div>
               </div>
-              <div className="tt-actions">
-                <ExtLink href={venue.url} className="tt-btn tt-btn--ghost">
-                  Learn About The Brass Rail
-                </ExtLink>
-              </div>
-            </div>
 
-            <aside className="tt-bigstat" aria-label="Where the money goes">
-              <p className="tt-bigstat__num">100%</p>
-              <p className="tt-bigstat__text">
-                of ticket sales and guest donations go to the featured organization.
-              </p>
-            </aside>
+              <aside className="tt-bigstat" aria-label="Where the money goes">
+                <p className="tt-bigstat__num">100%</p>
+                <p className="tt-bigstat__text">
+                  of ticket sales and guest donations go to the featured organization.
+                </p>
+              </aside>
+            </div>
           </div>
         </section>
 
@@ -689,7 +857,7 @@ export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
             </SectionHead>
 
             {announced.map((ev) => (
-              <EventCard key={ev.id} event={ev} />
+              <EventCard key={ev.id} event={ev} isNext={ev === next} />
             ))}
 
             {comingSoon.length > 0 && (
@@ -717,6 +885,28 @@ export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
 
             {upcoming.length === 0 && (
               <p className="tt-muted">New dates are on the way. Follow us to be the first to know.</p>
+            )}
+
+            {past.length > 0 && (
+              <details className="tt-past">
+                <summary className="tt-past__summary">
+                  <h4 className="tt-past__title">Past Events ({past.length})</h4>
+                </summary>
+                <ul className="tt-past__list">
+                  {past.map((ev) => (
+                    <li key={ev.id} className="tt-past__item">
+                      <span className="tt-past__date">{formatDate(ev.date)}</span>
+                      {ev.organization?.url ? (
+                        <ExtLink href={ev.organization.url} className="tt-link tt-link--plain">
+                          {ev.organization.name}
+                        </ExtLink>
+                      ) : (
+                        <span>{ev.organization?.name}</span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </details>
             )}
           </div>
         </section>
@@ -790,17 +980,14 @@ export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
           </div>
         </section>
 
-        {/* ---------------------------- performers -------------------------- */}
-        <section className="tt-section tt-section--alt" aria-labelledby={ID.performers}>
+        {/* ----------------------------- artists --------------------------- */}
+        <section className="tt-section tt-section--alt" aria-labelledby={ID.artists}>
           <div className="tt-wrap">
-            <SectionHead id={ID.performers} title="Performers">
+            <SectionHead id={ID.artists} title="Our Artists">
               <p className="tt-lead">
-                Thirsty Thursdays is more than a dance floor. Live acts give every night its own
-                moments, the ones guests are still talking about the following week.
-              </p>
-              <p className="tt-lead">
-                Our performers volunteer their time and talent so ticket proceeds can go straight to
-                the featured organization.
+                Thirsty Thursdays is more than a dance floor. DJs, performers, gogo dancers, and other
+                artists give every night its own moments, the ones guests are still talking about the
+                following week.
               </p>
             </SectionHead>
 
@@ -808,57 +995,26 @@ export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
             {performers.length > 0 ? (
               <div className="tt-grid">
                 {performers.map((a, i) => (
-                  <ArtistCard key={a.name + i} artist={a} />
+                  <ArtistCard key={a.name + i} artist={a} kind="performer" />
                 ))}
               </div>
             ) : (
               <p className="tt-muted">Performer lineup coming soon.</p>
             )}
 
-            <div className="tt-band">
-              <div>
-                <h3 className="tt-h3 tt-h3--flush">Interested in Performing?</h3>
-                <p className="tt-muted">
-                  Whether you sing, dance, or bring something nobody’s seen before, we’d love to hear
-                  what you have in mind.
-                </p>
-              </div>
-              <button
-                type="button"
-                className="tt-btn tt-btn--primary"
-                onClick={() => goContact('artists')}
-              >
-                Perform With Us
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* ------------------------------- djs ----------------------------- */}
-        <section className="tt-section" aria-labelledby={ID.djs}>
-          <div className="tt-wrap">
-            <SectionHead id={ID.djs} title="DJs">
-              <p className="tt-lead">The music is a huge part of what makes Thirsty Thursdays work.</p>
-              <p className="tt-lead">
-                Our DJs set the tone from the first track to last call, keeping the floor full while
-                raising money for organizations doing meaningful work in our community. Every set is
-                donated.
-              </p>
-            </SectionHead>
-
-            <h3 className="tt-h3">Featured DJs</h3>
+            <h3 className="tt-h3 tt-h3--spaced">Featured DJs</h3>
             <div className="tt-grid">
               {djs.map((a, i) => (
-                <ArtistCard key={a.name + i} artist={a} />
+                <ArtistCard key={a.name + i} artist={a} kind="dj" />
               ))}
             </div>
 
             <div className="tt-band">
               <div>
-                <h3 className="tt-h3 tt-h3--flush">Want to Play a Set?</h3>
+                <h3 className="tt-h3 tt-h3--flush">Want to Contribute as an Artist?</h3>
                 <p className="tt-muted">
-                  We’re always looking for DJs who believe in what we’re building and want to spin at
-                  a future event.
+                  We’re always looking for DJs, Gogo Dancers, or other artists who believe in what we’re building
+                  and want to contribute at a future event.
                 </p>
               </div>
               <button
@@ -866,14 +1022,14 @@ export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
                 className="tt-btn tt-btn--primary"
                 onClick={() => goContact('artists')}
               >
-                Play a Set
+                I Want to Contribute
               </button>
             </div>
           </div>
         </section>
 
         {/* ---------------------------- get involved ----------------------- */}
-        <section className="tt-section tt-section--alt" aria-labelledby={ID.involved}>
+        <section className="tt-section" aria-labelledby={ID.involved}>
           <div className="tt-wrap">
             <SectionHead id={ID.involved} title="Get Involved">
               <p className="tt-lead">There are a lot of ways to be part of Thirsty Thursdays.</p>
@@ -905,7 +1061,7 @@ export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
               <article className="tt-card tt-card--accent">
                 <h3 className="tt-card__title">Perform With Us</h3>
                 <p className="tt-muted">
-                  If you’re a DJ or performer who wants to donate your time and talent to a great
+                  If you’re a DJ or performer who wants to showcase your talent to a great
                   cause, we’d love to connect.
                 </p>
                 <button type="button" className="tt-textcta" onClick={() => goContact('artists')}>
@@ -932,7 +1088,7 @@ export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
         </section>
 
         {/* ------------------------------ venue ---------------------------- */}
-        <section className="tt-section" aria-labelledby={ID.venue}>
+        <section className="tt-section tt-section--alt" aria-labelledby={ID.venue}>
           <div className="tt-wrap tt-venue">
             <div>
               <SectionHead id={ID.venue} title="Home at The Brass Rail" />

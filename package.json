@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "stage": "npm run build && printf '/*\\n  X-Robots-Tag: noindex, nofollow\\n' > dist/_headers && wrangler deploy -c staging/wrangler.jsonc"
   },
   "dependencies": {
     "react": "^19.3.0",
