@@ -149,7 +149,7 @@ export const defaultContent: ThirstyThursdaysContent = {
       name: 'Proyecto Trans Latinas',
       description: 'Proyecto’s mission is to promote the empowerment, safety, dignity, and liberation of the LGBTQ+ ' +
       'Latinx community through radical mutual aid, comprehensive advocacy, and culturally affirming support. ' +
-      'Pryoecto focuses on social services, HIV/STI pevention, and advocacy & empowerment.',
+      'Proyecto focuses on social services, HIV/STI prevention, and advocacy & empowerment.',
       url: 'https://proyectotranslatinas.org/',
     }
     /*{
