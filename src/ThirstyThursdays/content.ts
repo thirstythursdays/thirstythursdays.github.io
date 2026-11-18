@@ -120,7 +120,7 @@ export const defaultContent: ThirstyThursdaysContent = {
         description:
           'Proyecto’s mission is to promote the empowerment, safety, dignity, and liberation of the LGBTQ+ Latinx ' +
           'community through radical mutual aid, comprehensive advocacy, and culturally affirming support. ' +
-          'Pryoecto focuses on social services, HIV/STI pevention, and advocacy & empowerment. ' +
+          'Proyecto focuses on social services, HIV/STI prevention, and advocacy & empowerment. ' +
           'Thirsty Thursdays is proud to have Proyecto Trans Latinas as its first featured organization!',
         url: 'https://proyectotranslatinas.org/',
       },

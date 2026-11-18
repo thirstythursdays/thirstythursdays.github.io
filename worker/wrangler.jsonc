@@ -6,7 +6,7 @@
   "vars": {
     "FROM_EMAIL": "Thirsty Thursdays <onboarding@resend.dev>",
     // Add the final domain here (https://<anotherdomain>.com) once it's known, then redeploy.
-    "ALLOWED_ORIGINS": "https://thirstythursdays.github.io,http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173"
+    "ALLOWED_ORIGINS": "https://thirstythursdays.github.io,https://staging.thirstythursdays.workers.dev,http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173"
   },
   "observability": { "enabled": true }
 }
