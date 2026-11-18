@@ -9,6 +9,8 @@ export interface Organization {
   name: string;
   description: string;
   url?: string;
+  /** Where "Donate Now" goes (the organization's donation page). Until set, the button shows but is inactive. */
+  donateUrl?: string;
   /** Square logo (imported asset or hosted URL), shown on the event card. Omit for no logo. */
   logo?: string;
 }
@@ -95,6 +97,8 @@ export interface ThirstyThursdaysContent {
   impact: ImpactStats;
   contact: ContactInfo;
   form: FormConfig;
+  /** "Brought to you by" credit in the footer. Leave `url` unset until we have a link; the logo then just isn't clickable. */
+  broughtBy: { name: string; url?: string };
   copyrightYear: string;
 }
 
@@ -123,6 +127,7 @@ export const defaultContent: ThirstyThursdaysContent = {
           'Proyecto focuses on social services, HIV/STI prevention, and advocacy & empowerment. ' +
           'Thirsty Thursdays is proud to have Proyecto Trans Latinas as its first featured organization!',
         url: 'https://proyectotranslatinas.org/',
+        donateUrl: './', // waiting on Proyecto Trans Latinas
       },
       djs: [
         { name: 'Arcade', url: 'https://www.instagram.com/lisancecco/' },
@@ -217,6 +222,11 @@ export const defaultContent: ThirstyThursdaysContent = {
   contact: {
     instagramHandle: '@thirstythursdays.sd',
     instagramUrl: 'https://www.instagram.com/thirstythursdays.sd/',
+  },
+
+  broughtBy: {
+    name: 'Meet You There Productions',
+    // url: 'https://...', // waiting on the link
   },
 
   copyrightYear: '2026',

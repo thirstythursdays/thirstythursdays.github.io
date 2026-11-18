@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import logoLarge from './assets/logo.png';
 import logoSmall from './assets/logo-small.png';
+import broughtByLogo from './assets/meet-you-there-productions.png';
 import {
   defaultContent,
   type Artist,
@@ -235,6 +236,23 @@ function TicketButton(props: { event?: TTEvent; className: string; label?: strin
   );
 }
 
+/** "Donate Now" for an organization. Inactive (but visible) until its `donateUrl` is set. */
+function DonateButton(props: { org: Organization; className: string; label?: string }) {
+  const { org, className, label = 'Donate Now' } = props;
+  if (org.donateUrl) {
+    return (
+      <ExtLink href={org.donateUrl} className={className} ariaLabel={`${label} to ${org.name}`}>
+        {label}
+      </ExtLink>
+    );
+  }
+  return (
+    <button type="button" className={`${className} tt-btn--inactive`} disabled title="Donation link coming soon">
+      {label}
+    </button>
+  );
+}
+
 function SectionHead(props: { id: string; title: string; children?: ReactNode }) {
   const { id, title, children } = props;
   return (
@@ -343,6 +361,7 @@ function EventCard({ event, isNext }: { event: TTEvent; isNext: boolean }) {
 
             <div className="tt-actions">
               <TicketButton event={event} className="tt-btn tt-btn--primary" />
+              <DonateButton org={org} className="tt-btn tt-btn--ghost" />
             </div>
           </>
         )}
@@ -653,7 +672,7 @@ function ContactSection(props: {
 
 export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
   const content: ThirstyThursdaysContent = { ...defaultContent, ...props };
-  const { venue, organizations, performers, djs, impact, contact, form, showImpact, copyrightYear } = content;
+  const { venue, organizations, performers, djs, impact, contact, form, showImpact, broughtBy, copyrightYear } = content;
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [flyerOpen, setFlyerOpen] = useState(false);
@@ -892,20 +911,36 @@ export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
                 <summary className="tt-past__summary">
                   <h4 className="tt-past__title">Past Events ({past.length})</h4>
                 </summary>
-                <ul className="tt-past__list">
-                  {past.map((ev) => (
-                    <li key={ev.id} className="tt-past__item">
-                      <span className="tt-past__date">{formatDate(ev.date)}</span>
-                      {ev.organization?.url ? (
-                        <ExtLink href={ev.organization.url} className="tt-link tt-link--plain">
-                          {ev.organization.name}
-                        </ExtLink>
-                      ) : (
-                        <span>{ev.organization?.name}</span>
-                      )}
-                    </li>
-                  ))}
-                </ul>
+                <table className="tt-past__table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Date</th>
+                      <th scope="col">Featured Organization</th>
+                      <th scope="col">Donate</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {past.map((ev) => (
+                      <tr key={ev.id}>
+                        <td className="tt-past__date">{formatDate(ev.date)}</td>
+                        <td>
+                          {ev.organization?.url ? (
+                            <ExtLink href={ev.organization.url} className="tt-link tt-link--plain">
+                              {ev.organization.name}
+                            </ExtLink>
+                          ) : (
+                            ev.organization?.name
+                          )}
+                        </td>
+                        <td>
+                          {ev.organization?.donateUrl && (
+                            <DonateButton org={ev.organization} className="tt-btn tt-btn--ghost tt-btn--small" label="Donate" />
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </details>
             )}
           </div>
@@ -1146,7 +1181,23 @@ export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
               <VenueLink venue={venue} />
             </li>
           </ul>
+          <div className="tt-footer__by">
+            <p className="tt-footer__bylabel">Brought to you by</p>
+            {(() => {
+              const logo = <img src={broughtByLogo} alt={broughtBy.name} className="tt-footer__bylogo" width={225} height={134} />;
+              return broughtBy.url ? (
+                <ExtLink href={broughtBy.url} className="tt-footer__bylink">
+                  {logo}
+                </ExtLink>
+              ) : (
+                logo
+              );
+            })()}
+          </div>
           <p className="tt-footer__copy">© {copyrightYear} Thirsty Thursdays. All rights reserved.</p>
+          <p className="tt-footer__copy tt-footer__copy--second">
+            © {copyrightYear} {broughtBy.name}. All rights reserved.
+          </p>
         </div>
       </footer>
     </div>
