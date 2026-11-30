@@ -8,6 +8,7 @@ import {
   type FormConfig,
   type LineupAct,
   type Organization,
+  type Sponsorship,
   type ThirstyThursdaysContent,
   type TTEvent,
 } from './content';
@@ -26,16 +27,18 @@ const ID = {
   artists: 'tt-artists',
   involved: 'tt-involved',
   venue: 'tt-venue',
+  sponsorship: 'tt-sponsorship',
   contact: 'tt-contact',
 } as const;
 
 const NAV: { label: string; to: string }[] = [
-  { label: 'Our Mission', to: ID.about },
+  { label: 'Mission', to: ID.about },
   { label: 'Events', to: ID.events },
   { label: 'Organizations', to: ID.organizations },
   { label: 'Artists', to: ID.artists },
   { label: 'Get Involved', to: ID.involved },
   { label: 'Venue', to: ID.venue },
+  { label: 'Be a Sponsor', to: ID.sponsorship },
   { label: 'Contact', to: ID.contact },
 ];
 
@@ -480,6 +483,93 @@ function loadTurnstile(): Promise<void> {
 
 type SendState = 'idle' | 'sending' | 'sent' | 'error';
 
+function SponsorshipSection(props: { sponsorship: Sponsorship; onRequest: () => void }) {
+  const { sponsorship, onRequest } = props;
+  const { entertainment, nonprofit } = sponsorship;
+  return (
+    <section className="tt-section" aria-labelledby={ID.sponsorship}>
+      <div className="tt-wrap">
+        <SectionHead id={ID.sponsorship} title="Sponsor Thirsty Thursdays">
+          <p className="tt-lead">{sponsorship.intro}</p>
+        </SectionHead>
+
+        <div className="tt-grid tt-grid--2">
+          <article className="tt-card tt-card--accent">
+            <p className="tt-sponsor__tag">{entertainment.availability}</p>
+            <h3 className="tt-card__title">{entertainment.title}</h3>
+            <p className="tt-muted">{entertainment.description}</p>
+            <ul className="tt-checklist">
+              {entertainment.benefits.map((b) => (
+                <li key={b}>{b}</li>
+              ))}
+            </ul>
+          </article>
+
+          <article className="tt-card tt-card--accent">
+            <p className="tt-sponsor__tag">Three levels</p>
+            <h3 className="tt-card__title">{nonprofit.title}</h3>
+            <p className="tt-muted">{nonprofit.description}</p>
+            <ul className="tt-tiers">
+              {nonprofit.tiers.map((t) => (
+                <li key={t.name}>
+                  <strong>{t.name}</strong>
+                  <span className="tt-muted">{t.availability}</span>
+                </li>
+              ))}
+            </ul>
+          </article>
+        </div>
+
+        <div className="tt-sponsor__tablewrap">
+          <table className="tt-sponsor__table">
+            <caption className="tt-sr">What each nonprofit sponsor level includes</caption>
+            <thead>
+              <tr>
+                <th scope="col">Recognition</th>
+                {nonprofit.tiers.map((t) => (
+                  <th scope="col" key={t.name}>
+                    {t.name}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {nonprofit.benefits.map((row) => (
+                <tr key={row.label}>
+                  <th scope="row">{row.label}</th>
+                  {row.values.map((v, i) => (
+                    <td key={nonprofit.tiers[i]?.name ?? i}>
+                      {v === true ? (
+                        <>
+                          <span aria-hidden="true">✓</span>
+                          <span className="tt-sr">Included</span>
+                        </>
+                      ) : v === false ? (
+                        <>
+                          <span aria-hidden="true">—</span>
+                          <span className="tt-sr">Not included</span>
+                        </>
+                      ) : (
+                        v
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="tt-actions tt-actions--center">
+          <button type="button" className="tt-btn tt-btn--primary" onClick={onRequest}>
+            {sponsorship.ctaLabel}
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function ContactSection(props: {
   form: FormConfig;
   category: CategoryKey;
@@ -572,7 +662,7 @@ function ContactSection(props: {
   }
 
   return (
-    <section className="tt-section" aria-labelledby={ID.contact}>
+    <section className="tt-section tt-section--alt" aria-labelledby={ID.contact}>
       <div className="tt-wrap">
         <SectionHead id={ID.contact} title="Let’s Connect">
           <p className="tt-lead">
@@ -674,7 +764,7 @@ function ContactSection(props: {
 
 export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
   const content: ThirstyThursdaysContent = { ...defaultContent, ...props };
-  const { venue, organizations, performers, djs, impact, contact, form, showImpact, broughtBy, copyrightYear } = content;
+  const { venue, sponsorship, organizations, performers, djs, impact, contact, form, showImpact, broughtBy, copyrightYear } = content;
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [flyerOpen, setFlyerOpen] = useState(false);
@@ -1154,6 +1244,9 @@ export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
             </address>
           </div>
         </section>
+
+        {/* --------------------------- sponsorship ------------------------- */}
+        <SponsorshipSection sponsorship={sponsorship} onRequest={() => goContact('sponsors')} />
 
         {/* ----------------------------- contact --------------------------- */}
         <ContactSection form={form} category={category} onCategoryChange={setCategory} />

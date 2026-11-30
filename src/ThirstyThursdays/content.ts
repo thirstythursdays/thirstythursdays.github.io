@@ -85,10 +85,28 @@ export interface Venue {
   addressLines: string[];
 }
 
+/** A benefit cell in the sponsor-level table: true = included, false = not included, string = shown as-is. */
+export type TierBenefit = boolean | string;
+
+export interface Sponsorship {
+  intro: string;
+  entertainment: { title: string; availability: string; description: string; benefits: string[] };
+  nonprofit: {
+    title: string;
+    description: string;
+    /** Level names only. Pricing is deliberately not published; it goes out on request. */
+    tiers: { name: string; availability: string }[];
+    /** One row per benefit; `values` lines up with `tiers` above. */
+    benefits: { label: string; values: TierBenefit[] }[];
+  };
+  ctaLabel: string;
+}
+
 export interface ThirstyThursdaysContent {
   /** The Our Impact section stays hidden until there is real history to show. */
   showImpact: boolean;
   venue: Venue;
+  sponsorship: Sponsorship;
   events: TTEvent[];
   organizations: Organization[];
   /** Shown first, above the DJs. Empty shows a "lineup coming soon" note. */
@@ -109,6 +127,47 @@ export const defaultContent: ThirstyThursdaysContent = {
     name: 'The Brass Rail',
     url: 'https://thebrassrailsd.com/',
     addressLines: ['3796 Fifth Avenue', 'San Diego, CA 92103'],
+  },
+
+  sponsorship: {
+    intro:
+      'Every Thirsty Thursdays brings together a packed room, a local lineup, and a featured nonprofit. ' +
+      'There are two ways for businesses and community partners to be part of it. Pricing is shared on request.',
+    entertainment: {
+      title: 'Sponsor the Entertainment',
+      availability: 'One sponsor per event',
+      description:
+        'Underwrite the night’s DJs and performers and be recognized right alongside the lineup. ' +
+        'This is separate from the nonprofit levels: it supports the artists who make the night happen.',
+      benefits: [
+        '“Tonight’s entertainment brought to you by [Sponsor]” on lineup promotions',
+        'Your logo on the event page under a dedicated Entertainment Sponsor label',
+        'Recognition at the event, near the lineup',
+        'A thank-you during the DJ and performer introductions',
+        'A tagged thank-you in our entertainment coverage on social media',
+      ],
+    },
+    nonprofit: {
+      title: 'Support the Featured Nonprofit',
+      description:
+        'Every nonprofit sponsorship goes to that month’s featured organization. The levels differ in ' +
+        'recognition, not in where the money goes.',
+      tiers: [
+        { name: 'Community', availability: 'Multiple available' },
+        { name: 'Spotlight', availability: 'Multiple available' },
+        { name: 'Presenting', availability: 'One exclusive sponsor per event' },
+      ],
+      benefits: [
+        { label: 'Sponsor listing on our website', values: ['Yes', 'Yes', 'Premier position'] },
+        { label: 'Group thank-you on social media', values: [true, true, true] },
+        { label: 'Recognition at the event', values: ['Standard', 'Featured', 'Premier'] },
+        { label: 'Dedicated sponsor social post', values: [false, true, true] },
+        { label: 'Logo on the main event promo', values: [false, 'Secondary', 'Top sponsor placement'] },
+        { label: 'On-mic recognition', values: [false, true, 'During the nonprofit presentation'] },
+        { label: '“Presented by” designation', values: [false, false, true] },
+      ],
+    },
+    ctaLabel: 'Request the Sponsorship Packet',
   },
 
   events: [
