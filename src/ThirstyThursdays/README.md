@@ -31,7 +31,7 @@ Everything editable lives in `content.ts` (`defaultContent`). Any key can be ove
 Props are shallow-merged over the defaults, so pass a whole `venue` or `contact` object, not part of one.
 
 - **Events** are data-driven. Past dates drop off automatically. An event with no `organization` shows under "Future Events" as coming soon; adding an `organization` promotes it to a full card.
-- **Tickets**: set `ticketUrl` (the Posh page) on an event. Until then, "Get Tickets" scrolls to the events list.
+- **Tickets**: "Get Tickets" is currently commented out everywhere (see the TODO in `ThirstyThursdaysPage.tsx`) until we have a ticket link. To restore: uncomment `TicketLink`/`TicketButton` and the three `<TicketButton />` usages, then set `ticketUrl` (the Posh page) on the event. Without a `ticketUrl` the button scrolls to the events list.
 - **Flyers**: set `flyer: { src }` on an event. The next event's flyer shows in the hero under the date and buttons, and clicking it opens `flyer.large` (falls back to `src`) in a modal. No `flyer`, no slot.
 - **Our Impact** is hidden unless `showImpact` is true.
 - **Contact form** posts to a Cloudflare Worker (`worker/` in the source repo, not part of this folder). The Worker checks the Cloudflare Turnstile token, then emails the message via Resend. The destination address is a Worker secret, so it never appears in the page. Configure with `form.endpoint` and `form.turnstileSiteKey`.

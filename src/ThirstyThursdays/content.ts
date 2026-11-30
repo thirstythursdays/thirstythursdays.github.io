@@ -127,7 +127,7 @@ export const defaultContent: ThirstyThursdaysContent = {
           'Proyecto focuses on social services, HIV/STI prevention, and advocacy & empowerment. ' +
           'Thirsty Thursdays is proud to have Proyecto Trans Latinas as its first featured organization!',
         url: 'https://proyectotranslatinas.org/',
-        donateUrl: './', // waiting on Proyecto Trans Latinas
+        donateUrl: 'https://buy.stripe.com/cNi14m0E25u8dGV2B343S00',
       },
       djs: [
         { name: 'Arcade', url: 'https://www.instagram.com/lisancecco/' },
@@ -173,17 +173,17 @@ export const defaultContent: ThirstyThursdaysContent = {
     
     {
       name: 'Bianca Tiger',
-      bio: 'Test',
+      //bio: 'Test',
       links: [{ label: 'Instagram', url: 'https://www.instagram.com/biancatigerrrr/' }],
     },
     {
       name: 'Ethereal Angel',
-      bio: 'Test',
+      //bio: 'Test',
       links: [{ label: 'Instagram', url: 'https://www.instagram.com/angel_eterea/' }],
     },
     {
       name: 'Hoochie',
-      bio: 'Test',
+      //bio: 'Test',
       links: [{ label: 'Instagram', url: 'https://www.instagram.com/tinoglamour/' }],
     },
   ],

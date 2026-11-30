@@ -176,27 +176,29 @@ function ExtLink(props: {
   );
 }
 
-/** Anything that means "get tickets": goes to the Posh page when we have one, otherwise to the events list. */
-function TicketLink(props: {
-  event?: TTEvent;
-  className: string;
-  ariaLabel?: string;
-  children: ReactNode;
-}) {
-  const { event, className, ariaLabel, children } = props;
-  if (event?.ticketUrl) {
-    return (
-      <ExtLink href={event.ticketUrl} className={className} ariaLabel={ariaLabel}>
-        {children}
-      </ExtLink>
-    );
-  }
-  return (
-    <JumpLink to={ID.events} className={className} ariaLabel={ariaLabel}>
-      {children}
-    </JumpLink>
-  );
-}
+// TODO: "Get Tickets" is disabled until a ticket link is ready. Uncomment TicketLink/TicketButton
+// below and the three <TicketButton /> usages (nav, hero, next-event card).
+// /** Anything that means "get tickets": goes to the Posh page when we have one, otherwise to the events list. */
+// function TicketLink(props: {
+//   event?: TTEvent;
+//   className: string;
+//   ariaLabel?: string;
+//   children: ReactNode;
+// }) {
+//   const { event, className, ariaLabel, children } = props;
+//   if (event?.ticketUrl) {
+//     return (
+//       <ExtLink href={event.ticketUrl} className={className} ariaLabel={ariaLabel}>
+//         {children}
+//       </ExtLink>
+//     );
+//   }
+//   return (
+//     <JumpLink to={ID.events} className={className} ariaLabel={ariaLabel}>
+//       {children}
+//     </JumpLink>
+//   );
+// }
 
 function FlyerModal(props: { src: string; alt: string; onClose: () => void }) {
   const { src, alt, onClose } = props;
@@ -227,21 +229,21 @@ function FlyerModal(props: { src: string; alt: string; onClose: () => void }) {
   );
 }
 
-function TicketButton(props: { event?: TTEvent; className: string; label?: string }) {
-  const { event, className, label = 'Get Tickets' } = props;
-  return (
-    <TicketLink event={event} className={className}>
-      {label}
-    </TicketLink>
-  );
-}
+// function TicketButton(props: { event?: TTEvent; className: string; label?: string }) {
+//   const { event, className, label = 'Get Tickets' } = props;
+//   return (
+//     <TicketLink event={event} className={className}>
+//       {label}
+//     </TicketLink>
+//   );
+// }
 
 /** "Donate Now" for an organization. Inactive (but visible) until its `donateUrl` is set. */
 function DonateButton(props: { org: Organization; className: string; label?: string }) {
   const { org, className, label = 'Donate Now' } = props;
   if (org.donateUrl) {
     return (
-      <ExtLink href={org.donateUrl} className={className} ariaLabel={`${label} to ${org.name}`}>
+      <ExtLink href={org.donateUrl} className={className} ariaLabel={`Donate to ${org.name}`}>
         {label}
       </ExtLink>
     );
@@ -360,8 +362,8 @@ function EventCard({ event, isNext }: { event: TTEvent; isNext: boolean }) {
             </p>
 
             <div className="tt-actions">
-              <TicketButton event={event} className="tt-btn tt-btn--primary" />
-              <DonateButton org={org} className="tt-btn tt-btn--ghost" />
+              {/* TODO: restore once ticketUrl is ready: <TicketButton event={event} className="tt-btn tt-btn--primary" /> */}
+              <DonateButton org={org} className="tt-btn tt-btn--ghost" label="Donate to PTL" />
             </div>
           </>
         )}
@@ -727,7 +729,7 @@ export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
               <InstagramIcon />
               <span className="tt-sr">Thirsty Thursdays on Instagram</span>
             </ExtLink>
-            <TicketButton event={next} className="tt-btn tt-btn--primary tt-btn--small" />
+            {/* TODO: restore once ticketUrl is ready: <TicketButton event={next} className="tt-btn tt-btn--primary tt-btn--small" /> */}
             <button
               type="button"
               className="tt-nav__toggle"
@@ -785,7 +787,7 @@ export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
             </p>
 
             <div className="tt-actions tt-actions--center">
-              <TicketButton event={next} className="tt-btn tt-btn--primary" />
+              {/* TODO: restore once ticketUrl is ready: <TicketButton event={next} className="tt-btn tt-btn--primary" /> */}
               {next?.organization && (
                 <JumpLink to={ID.nextEvent} className="tt-btn tt-btn--ghost">
                   Learn More
