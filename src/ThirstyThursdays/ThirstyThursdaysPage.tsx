@@ -849,8 +849,8 @@ export function ThirstyThursdaysPage(props: ThirstyThursdaysPageProps) {
             <p className="tt-hero__tag">Music. Community. Impact.</p>
             <p className="tt-hero__lead">
               On the third Thursday of every month, we bring together DJs, performers, local
-              LGBTQIA+ organizations, and the San Diego community at <VenueLink venue={venue} /> to
-              have a great time while supporting causes that matter.
+              LGBTQIA+ and mental health non-profits, and the San Diego community at{' '}
+              <VenueLink venue={venue} /> to have a great time while supporting causes that matter.
             </p>
 
             <p className="tt-hero__next">
